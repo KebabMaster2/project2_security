@@ -75,10 +75,11 @@ pipeline {
             'NR>1 && ($2<s || $2>e) {bad=1} END {exit bad}' "$RUN_DIR/pcap/http-requests.tsv"'''
 
         stageRun '2C Suricata offline', '''
-          docker run --rm --user "$(id -u):$(id -g)" --volumes-from $J -w "$WORKSPACE" \
+          docker run --rm --volumes-from $J -w "$WORKSPACE" \
             -v /etc/suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro --entrypoint suricata $SURICATA_IMAGE \
             -c /etc/suricata/suricata.yaml -S "$WORKSPACE/security/ids/rules/scenario-b-local.rules" \
             -k none -r "$RUN_DIR/pcap/juice-shop-ci-sqli.pcapng" -l "$RUN_DIR/suricata"
+          docker run --rm --user 0 --volumes-from $J $CAPTURE_IMAGE chmod -R a+rX "$ABS/suricata"
           test "$(jq -s '[.[]|select(.event_type=="alert" and .alert.signature_id==1000001)]|length' "$RUN_DIR/suricata/eve.json")" -ge 1'''
 
         stageRun '2C-Advanced Traffic intelligence', '''

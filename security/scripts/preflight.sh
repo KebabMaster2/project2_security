@@ -50,7 +50,7 @@ sleep 3; net -o /dev/null "http://10.20.10.20:3000/rest/products/search?q=prefli
 docker stop cap-preflight >/dev/null; docker rm cap-preflight >/dev/null
 chk capture-sees-traffic bash -c "tshark -r '$O/probe.pcapng' -d tcp.port==3000,http -Y 'http.request.uri contains \"q=preflight\"' | grep -q ."
 
-SUR="docker run --rm --user $(id -u):$(id -g) --volumes-from $J -w $PWD -v /etc/suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro --entrypoint suricata $SURICATA_IMAGE"
+SUR="docker run --rm --volumes-from $J -w $PWD -v /etc/suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro --entrypoint suricata $SURICATA_IMAGE"
 chk suricata-version $SUR -V
 chk suricata-rule-loads $SUR -T -c /etc/suricata/suricata.yaml -S "$PWD/security/ids/rules/scenario-b-local.rules" -l "$PWD/$O"
 chk rule-sid-present grep -q 'sid:1000001;' security/ids/rules/scenario-b-local.rules
