@@ -1,0 +1,149 @@
+{
+  "id": null,
+  "uid": "fiveg-project1-obs",
+  "title": "Project 1: 5G SA Network & Application Observability",
+  "tags": [
+    "5g",
+    "open5gs",
+    "ueransim"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "2s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Panel 1: Throughput (TCP & UDP Goodput Mbps)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "fiveg_experiment_tcp_mbps",
+          "legendFormat": "TCP Throughput (Mbps)",
+          "refId": "A"
+        },
+        {
+          "expr": "fiveg_experiment_udp_goodput_mbps",
+          "legendFormat": "UDP Goodput (Mbps)",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Panel 2: End-to-End RTT Latency (ms)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "fiveg_probe_rtt_ms",
+          "legendFormat": "UE->DN Ping RTT (ms)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Panel 3: Packet Loss (%)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "fiveg_probe_packet_loss_pct",
+          "legendFormat": "ICMP Packet Loss (%)",
+          "refId": "A"
+        },
+        {
+          "expr": "fiveg_experiment_udp_loss_pct",
+          "legendFormat": "UDP Packet Loss (%)",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Panel 4: TCP Retransmissions",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "fiveg_experiment_tcp_retransmits",
+          "legendFormat": "TCP Retransmits",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Panel 5: UE / PDU Session & Service Availability",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "fiveg_probe_http_up",
+          "legendFormat": "E2E UE->Nginx Reachable (1=UP)",
+          "refId": "A"
+        },
+        {
+          "expr": "five_gs_amf_session_nbr",
+          "legendFormat": "AMF Active Sessions",
+          "refId": "B"
+        },
+        {
+          "expr": "five_gs_smf_session_nbr",
+          "legendFormat": "SMF Active PDU Sessions",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Panel 6: Application HTTP Response & Connect Time (s)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "fiveg_probe_http_response_seconds",
+          "legendFormat": "HTTP Total Time (s)",
+          "refId": "A"
+        },
+        {
+          "expr": "fiveg_probe_http_connect_seconds",
+          "legendFormat": "TCP Connect Time (s)",
+          "refId": "B"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+name: scenario-b-security
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:v20.2.0
+    container_name: juice-shop
+    networks: { security-net: { ipv4_address: 10.20.10.20 } }   # deliberately vulnerable: no host port
+  selenium:
+    image: telecom-lab-selenium:1.0
+    build: ./docker/selenium
+    container_name: scenario-b-selenium
+    shm_size: 2gb
+    networks: { security-net: { ipv4_address: 10.20.10.30 } }
+  jenkins:
+    image: telecom-lab-jenkins:2.580.1-jdk21
+    build: ./docker/jenkins
+    container_name: scenario-b-jenkins
+    ports: ["127.0.0.1:8080:8080"]
+    group_add: ["${DOCKER_GID:-999}"]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock   # root-equivalent on the host; lab use only
+      - ./secrets/tls/server.crt:/opt/lab/server.crt:ro
+    networks: [security-net, default]
+volumes:
+  jenkins-home:
+networks:
+  security-net:
+    name: security-net
+    ipam: { config: [{ subnet: 10.20.10.0/24 }] }

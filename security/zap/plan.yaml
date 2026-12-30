@@ -1,0 +1,26 @@
+env:
+  contexts:
+    - name: juice
+      urls: ["http://10.20.10.20:3000"]
+      includePaths: ["http://10.20.10.20:3000.*"]
+  parameters: {failOnError: true, failOnWarning: false, progressToStdout: true}
+jobs:
+  - type: spider
+    parameters: {context: juice, maxDuration: 1}
+  - type: activeScan-policy
+    parameters: {name: sqli-only}
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: "off"
+      rules:
+        - {id: 40018, name: SQL Injection, strength: high, threshold: low}
+  - type: requestor
+    requests:
+      - url: "http://10.20.10.20:3000/rest/user/login"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"email":"zap-test@lab.local","password":"not-a-real-password"}'
+  - type: activeScan
+    parameters: {context: juice, policy: sqli-only, maxScanDurationInMins: 5}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "${REPORT_DIR}", reportFile: zap-sqli.json}

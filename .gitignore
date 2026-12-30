@@ -1,0 +1,8 @@
+.env
+secrets/
+evidence/
+datasets/
+__pycache__/
+*.sqlite3
+*.pcap
+*.pcapng

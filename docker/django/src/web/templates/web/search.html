@@ -1,0 +1,3 @@
+{% extends "web/base.html" %}{% block body %}<h1>Search network functions</h1>
+<form method="get">{{ form.as_p }}<button>Search</button></form>
+<p>Query: {{ q }}</p><ul>{% for h in hits %}<li>{{ h }}</li>{% endfor %}</ul>{% endblock %}

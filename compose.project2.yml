@@ -1,0 +1,57 @@
+# Overlay on project1/scenario-b/docker-compose.yml. Relative paths resolve from that directory.
+services:
+  ue:
+    image: telecom-lab-ueransim:3.3.0-p2
+    build: ../../docker/ue
+    entrypoint: ["/p2-ue.sh"]
+    command: []
+    volumes:
+      - ../../secrets/tls/ca.crt:/etc/telecom-lab/ca.crt:ro
+  ue-tools:
+    volumes:
+      - ../../secrets/tls/ca.crt:/etc/telecom-lab/ca.crt:ro
+  django:
+    image: telecom-lab-django:0.1
+    build: ../../docker/django
+    container_name: scenario-b-django
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set in .env}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+    volumes:
+      - django-data:/app/data
+    networks:
+      app-net: { ipv4_address: 10.20.8.20 }
+  nginx:
+    image: telecom-lab-nginx:p2
+    build: ../../docker/nginx
+    cap_add: [NET_ADMIN]
+    volumes:
+      - ../../nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../../secrets/tls/server.crt:/etc/nginx/tls/server.crt:ro
+      - ../../secrets/tls/server.key:/etc/nginx/tls/server.key:ro
+    networks:
+      app-net: { ipv4_address: 10.20.8.10 }
+    depends_on:
+      django: { condition: service_healthy }
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: scenario-b-cadvisor
+    privileged: true
+    volumes: ["/:/rootfs:ro", "/var/run:/var/run:ro", "/sys:/sys:ro", "/var/lib/docker/:/var/lib/docker:ro"]
+    networks:
+      obs-net: { ipv4_address: 10.20.9.10 }
+  prometheus:
+    volumes:
+      - ../../config/prometheus.p2.yml:/etc/prometheus/prometheus.yml
+    networks: [obs-net]
+
+volumes:
+  django-data: {}
+
+networks:
+  app-net:
+    internal: true
+    ipam: { config: [{ subnet: 10.20.8.0/24 }] }
+  obs-net:
+    ipam: { config: [{ subnet: 10.20.9.0/24 }] }

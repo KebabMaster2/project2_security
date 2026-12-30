@@ -1,0 +1,349 @@
+services:
+  mongodb:
+    image: mongo:7.0.14
+    container_name: scenario-b-mongodb
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.20
+        aliases:
+          - mongo
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  provision-subscriber:
+    image: mongo:7.0.14
+    container_name: scenario-b-provision
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - sbi-net
+    entrypoint:
+      - mongosh
+      - mongodb://10.20.4.20/open5gs
+      - --quiet
+      - --eval
+      - >
+        db.subscribers.updateOne(
+          { imsi: "999700000000001" },
+          {
+            $$set: {
+              imsi: "999700000000001",
+              subscribed_rau_tau_timer: 12,
+              network_access_mode: 0,
+              subscriber_status: 0,
+              access_restriction_data: 32,
+              slice: [{
+                sst: 1,
+                default_indicator: true,
+                session: [{
+                  name: "internet",
+                  type: 3,
+                  pcc_rule: [],
+                  ambr: { uplink: { value: 1, unit: 3 }, downlink: { value: 1, unit: 3 } },
+                  qos: { index: 9, arp: { priority_level: 8, pre_emption_capability: 1, pre_emption_vulnerability: 1 } }
+                }]
+              }],
+              ambr: { uplink: { value: 1, unit: 3 }, downlink: { value: 1, unit: 3 } },
+              security: {
+                k: "465B5CE8B199B49FAA5F0A2EE238A6BC",
+                amf: "8000",
+                op: null,
+                opc: "E8ED289DEBA952E4283B54E88E6183CA"
+              },
+              schema_version: 1
+            }
+          },
+          { upsert: true }
+        );
+
+  nrf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-nrf
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-nrfd -c /etc/open5gs/nrf.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.10
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  scp:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-scp
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-scpd -c /etc/open5gs/scp.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.11
+    depends_on:
+      - nrf
+
+  ausf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-ausf
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-ausfd -c /etc/open5gs/ausf.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.16
+    depends_on:
+      - scp
+
+  udm:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-udm
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-udmd -c /etc/open5gs/udm.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.15
+    depends_on:
+      - scp
+
+  udr:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-udr
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-udrd -c /etc/open5gs/udr.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.14
+    depends_on:
+      provision-subscriber:
+        condition: service_completed_successfully
+      scp:
+        condition: service_started
+
+  pcf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-pcf
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-pcfd -c /etc/open5gs/pcf.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.17
+    depends_on:
+      - scp
+
+  nssf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-nssf
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-nssfd -c /etc/open5gs/nssf.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.18
+    depends_on:
+      - scp
+
+  amf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-amf
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-amfd -c /etc/open5gs/amf.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.12
+      n2-net:
+        ipv4_address: 10.20.2.12
+    depends_on:
+      - nrf
+      - scp
+      - udr
+
+  smf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-smf
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["open5gs-smfd -c /etc/open5gs/smf.yaml"]
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    networks:
+      sbi-net:
+        ipv4_address: 10.20.4.13
+      n4-net:
+        ipv4_address: 10.20.5.13
+    depends_on:
+      - amf
+      - scp
+
+  upf:
+    image: gradiant/open5gs:2.8.0
+    container_name: scenario-b-upf
+    privileged: true
+    user: root
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        ip tuntap add name ogstun mode tun &&
+        ip addr add 10.45.0.1/16 dev ogstun &&
+        ip link set ogstun up &&
+        sysctl -w net.ipv4.ip_forward=1 &&
+        sysctl -w net.ipv4.conf.all.rp_filter=0 &&
+        exec open5gs-upfd -c /etc/open5gs/upf.yaml
+    volumes:
+      - ./config/open5gs:/etc/open5gs
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      n3-net:
+        ipv4_address: 10.20.3.14
+      n4-net:
+        ipv4_address: 10.20.5.14
+      dn-net:
+        ipv4_address: 10.20.6.14
+    depends_on:
+      - smf
+
+  gnb:
+    image: gradiant/ueransim:3.3.0
+    container_name: scenario-b-gnb
+    privileged: true
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["exec $(command -v nr-gnb || echo ./nr-gnb) -c /etc/ueransim/gnb.yaml"]
+    volumes:
+      - ./config/ueransim:/etc/ueransim
+    cap_add:
+      - NET_ADMIN
+    networks:
+      ran-net:
+        ipv4_address: 10.20.1.10
+      n2-net:
+        ipv4_address: 10.20.2.10
+      n3-net:
+        ipv4_address: 10.20.3.10
+    depends_on:
+      - amf
+      - upf
+
+  ue:
+    image: gradiant/ueransim:3.3.0
+    container_name: scenario-b-ue
+    privileged: true
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["exec $(command -v nr-ue || echo ./nr-ue) -c /etc/ueransim/ue.yaml"]
+    volumes:
+      - ./config/ueransim:/etc/ueransim
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      ran-net:
+        ipv4_address: 10.20.1.20
+    depends_on:
+      - gnb
+
+  # Tools sidecar sharing the UE network namespace (includes uesimtun0)
+  ue-tools:
+    image: alpine:3.20.3
+    container_name: scenario-b-tools
+    network_mode: "container:scenario-b-ue"
+    cap_add:
+      - NET_ADMIN
+    command: ["/bin/sh", "-c", "apk add --no-cache iproute2 iputils curl iperf3 tcpdump >/dev/null && sleep infinity"]
+    depends_on:
+      - ue
+
+  # N6 Application & Measurement Servers (with NET_ADMIN so return routes preserve 10.45.0.x UE IP without UPF NAT)
+  nginx:
+    image: nginx:1.27.2-alpine
+    container_name: scenario-b-nginx
+    cap_add:
+      - NET_ADMIN
+    networks:
+      dn-net:
+        ipv4_address: 10.20.6.20
+
+  iperf3-tcp:
+    image: networkstatic/iperf3
+    container_name: scenario-b-iperf3-tcp
+    cap_add:
+      - NET_ADMIN
+    command: ["-s", "-p", "5201"]
+    networks:
+      dn-net:
+        ipv4_address: 10.20.6.21
+
+  iperf3-udp:
+    image: networkstatic/iperf3
+    container_name: scenario-b-iperf3-udp
+    cap_add:
+      - NET_ADMIN
+    command: ["-s", "-p", "5202"]
+    networks:
+      dn-net:
+        ipv4_address: 10.20.6.22
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: scenario-b-prometheus
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - sbi-net
+      - dn-net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: scenario-b-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - sbi-net
+      - dn-net
+    depends_on:
+      - prometheus
+
+networks:
+  ran-net:
+    ipam:
+      config: [{ subnet: 10.20.1.0/24 }]
+  n2-net:
+    ipam:
+      config: [{ subnet: 10.20.2.0/24 }]
+  n3-net:
+    ipam:
+      config: [{ subnet: 10.20.3.0/24 }]
+  sbi-net:
+    ipam:
+      config: [{ subnet: 10.20.4.0/24 }]
+  n4-net:
+    ipam:
+      config: [{ subnet: 10.20.5.0/24 }]
+  dn-net:
+    ipam:
+      config: [{ subnet: 10.20.6.0/24 }]

@@ -1,0 +1,19 @@
+env:
+  contexts:
+    - name: juice
+      urls: ["http://10.20.10.20:3000"]
+      includePaths: ["http://10.20.10.20:3000.*"]
+  parameters: {failOnError: true, failOnWarning: false, progressToStdout: true}
+jobs:
+  - type: passiveScan-config
+    parameters: {maxAlertsPerRule: 10, scanOnlyInScope: true}
+  - type: spider
+    parameters: {context: juice, maxDuration: 1}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 5}
+  - type: report
+    parameters: {template: traditional-html, reportDir: "${REPORT_DIR}", reportFile: zap-baseline.html}
+  - type: report
+    parameters: {template: traditional-md, reportDir: "${REPORT_DIR}", reportFile: zap-baseline.md}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "${REPORT_DIR}", reportFile: zap-baseline.json}
