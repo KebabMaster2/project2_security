@@ -1,0 +1,265 @@
+Compare the vulnerability findings with the SBOM components below. For each finding say whether the affected package AND version appear in the SBOM, list any mismatch, and say what cannot be concluded from this data.
+
+FINDINGS:
+[
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "bsdutils",
+  "version": "1:2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "bsdutils",
+  "version": "1:2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78409",
+  "pkg": "bsdutils",
+  "version": "1:2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78410",
+  "pkg": "bsdutils",
+  "version": "1:2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-91094",
+  "pkg": "dpkg",
+  "version": "1.22.22",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-54369",
+  "pkg": "libacl1",
+  "version": "2.3.2-2+b1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "libblkid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "libblkid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78409",
+  "pkg": "libblkid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78410",
+  "pkg": "libblkid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-146838",
+  "pkg": "libc-bin",
+  "version": "2.41-12+deb13u6",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-146838",
+  "pkg": "libc6",
+  "version": "2.41-12+deb13u6",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "liblastlog2-2",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "liblastlog2-2",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78409",
+  "pkg": "liblastlog2-2",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78410",
+  "pkg": "liblastlog2-2",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "libmount1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "libmount1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78409",
+  "pkg": "libmount1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78410",
+  "pkg": "libmount1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2025-69720",
+  "pkg": "libncursesw6",
+  "version": "6.5+20250216-2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "libsmartcols1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "libsmartcols1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78409",
+  "pkg": "libsmartcols1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78410",
+  "pkg": "libsmartcols1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-119373",
+  "pkg": "libsqlite3-0",
+  "version": "3.46.1-7+deb13u2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-119374",
+  "pkg": "libsqlite3-0",
+  "version": "3.46.1-7+deb13u2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-119379",
+  "pkg": "libsqlite3-0",
+  "version": "3.46.1-7+deb13u2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-119586",
+  "pkg": "libsqlite3-0",
+  "version": "3.46.1-7+deb13u2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-154739",
+  "pkg": "libsqlite3-0",
+  "version": "3.46.1-7+deb13u2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-154740",
+  "pkg": "libsqlite3-0",
+  "version": "3.46.1-7+deb13u2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-16742",
+  "pkg": "libsystemd0",
+  "version": "257.13-1~deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2025-69720",
+  "pkg": "libtinfo6",
+  "version": "6.5+20250216-2",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-16742",
+  "pkg": "libudev1",
+  "version": "257.13-1~deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "libuuid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "libuuid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78409",
+  "pkg": "libuuid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78410",
+  "pkg": "libuuid1",
+  "version": "2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-76642",
+  "pkg": "login",
+  "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ },
+ {
+  "id": "CVE-2026-78408",
+  "pkg": "login",
+  "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+  "severity": "HIGH"
+ }
+]
+
+SBOM EXCERPT (2768 components in total):
+[
+ "bsdutils@1:2.41.5-0+deb13u1",
+ "dpkg@1.22.22",
+ "libacl1@2.3.2-2+b1",
+ "libblkid1@2.41.5-0+deb13u1",
+ "libc-bin@2.41-12+deb13u6",
+ "libc6@2.41-12+deb13u6",
+ "liblastlog2-2@2.41.5-0+deb13u1",
+ "libmount1@2.41.5-0+deb13u1",
+ "libncursesw6@6.5+20250216-2",
+ "libsmartcols1@2.41.5-0+deb13u1",
+ "libsqlite3-0@3.46.1-7+deb13u2",
+ "libsystemd0@257.13-1~deb13u1",
+ "libtinfo6@6.5+20250216-2",
+ "libudev1@257.13-1~deb13u1",
+ "libuuid1@2.41.5-0+deb13u1",
+ "login@1:4.16.0-2+really2.41.5-0+deb13u1"
+]

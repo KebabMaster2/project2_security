@@ -1,0 +1,23 @@
+Claim: 'ZAP alert 40018 and Suricata SID 1000001 independently confirmed the same SQL injection attack, which succeeded.' Judge each part of the claim using only the evidence below.
+
+{
+ "zap": {
+  "zap_uris": [
+   "http://10.20.10.20:3000/rest/user/login"
+  ],
+  "pcap_login_posts": 52,
+  "zap_attack_strings": [
+   "'"
+  ]
+ },
+ "suricata_matches": [
+  {
+   "pcap_frame": 146,
+   "tcp_stream": 14,
+   "eve_flow_id": 1418264139006121,
+   "time": "2026-12-30T16:23:41.536625+0000",
+   "src": "10.20.10.3:56724",
+   "dst": "10.20.10.20:3000"
+  }
+ ]
+}

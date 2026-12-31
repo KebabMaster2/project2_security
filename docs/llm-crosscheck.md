@@ -1,29 +1,24 @@
-# LLM-assisted cross-validation
+# LLM cross-check
 
-The LLM is an assistant only. It is not a detector and has no input to `gate.py`.
-Inputs: `evidence/<RUN_ID>/llm/task*-prompt.txt`. Ground truth computed by code, **never paste it into the LLM**: `task*-truth.json`.
-Use a fresh chat without project context for each task, and save the full answer beside the prompt.
+The LLM only helped with checking. It did not find vulnerabilities or attacks, and it has no effect on the Security Gate.
 
-## Task 1: SBOM vs vulnerability report
-| Field | Value |
+## Records
+
+| Item | Value |
 |---|---|
-| Provider / model / version | _fill in_ |
-| Date | _fill in_ |
-| Prompt file and SHA-256 | `llm/task1-juice-shop-prompt.txt`, _hash_ |
-| Input evidence | `sbom/juice-shop.cdx.json`, `trivy/image-juice-shop.json` |
-| LLM conclusion | _fill in_ |
-| Independently verified conclusion | from `task1-juice-shop-truth.json` plus spot checks: _fill in_ |
-| Disagreements | _list each, or "none found"_ |
+| Model | Gemini 3 Flash (Google) |
+| Date | 31 December 2026 |
+| Input | only the three prompt files |
+| Prompts | [`task1-juice-shop-prompt-v2.txt`](llm/task1-juice-shop-prompt-v2.txt), [`task1-django-prompt.txt`](llm/task1-django-prompt.txt), [`task2-prompt.txt`](llm/task2-prompt.txt) |
+| Evidence used | run `20261230T161616Z-10`: SBOMs, Trivy reports, correlation results |
+| Full answer | [`llm/gemini-answer.md`](llm/gemini-answer.md) |
 
-Spot check one finding: `jq '.components[]|select(.name=="PKG")|.version' sbom/juice-shop.cdx.json`
+All 80 rows in the two comparison tables were checked by script against the prompt files.
 
-## Task 2: over-strong correlation claim
-| Field | Value |
-|---|---|
-| Provider / model / version | _fill in_ |
-| Date | _fill in_ |
-| Prompt file and SHA-256 | `llm/task2-prompt.txt`, _hash_ |
-| Input evidence | correlation links L2 and L3 |
-| LLM conclusion | _fill in_ |
-| Independently verified conclusion | Not the same transaction (POST login vs GET product search). An IDS match does not show exploitation succeeded. Check in `pcap/http-requests.tsv`. |
-| Disagreements | _fill in_ |
+| Question | LLM conclusion | Checked against the original files | Disagreement |
+|---|---|---|---|
+| Juice Shop findings in SBOM? | all 40 shown match | correct; the full SBOM has all 97 critical and high findings | none |
+| Django findings in SBOM? | all 40 shown match | correct; the full SBOM has all 55 | none |
+| ZAP and Suricata independent? | cannot be concluded; Suricata may have matched ZAP's own traffic | it did not. PCAP frame 146 has User-Agent `curl/8.11.1` and `X-Traffic-Class: sqli-positive-control`. It was sent before the targeted ZAP scan started | yes: the files rule out the LLM's possible explanation |
+| Same attack? | cannot be concluded | no, they are different requests (`POST /rest/user/login` and `GET /rest/products/search`) | the files give a firmer answer |
+| Attack succeeded? | cannot be concluded | success is not shown; both requests got HTTP 500 | none |

@@ -9,14 +9,16 @@ run = Path(sys.argv[1]); out = run / "llm"; out.mkdir(exist_ok=True)
 for img in ["django", "juice-shop"]:
     sbom = load_json(run / f"sbom/{img}.cdx.json", {}); tr = load_json(run / f"trivy/image-{img}.json", {})
     comps = {(c.get("name", "").lower(), c.get("version", "")) for c in sbom.get("components", [])}
-    names = {n for n, _ in comps} | {f'{c.get("group")}/{c.get("name")}'.lower() for c in sbom.get("components", []) if c.get("group")}
+    comps |= {(f'{c["group"]}/{c.get("name", "")}'.lower(), c.get("version", "")) for c in sbom.get("components", []) if c.get("group")}
+    names = {n for n, _ in comps}
     finds = [{"id": v["VulnerabilityID"], "pkg": v["PkgName"], "version": v.get("InstalledVersion", ""), "severity": v["Severity"]}
              for r in tr.get("Results") or [] for v in r.get("Vulnerabilities") or [] if v["Severity"] in ("HIGH", "CRITICAL")]
-    exact = [f for f in finds if (f["pkg"].split("/")[-1].lower(), f["version"]) in comps]
-    name_only = [f for f in finds if f not in exact and (f["pkg"].lower() in names or f["pkg"].split("/")[-1].lower() in names)]
+    # full package name, including scopes such as @fastify/
+    exact = [f for f in finds if (f["pkg"].lower(), f["version"]) in comps]
+    name_only = [f for f in finds if f not in exact and f["pkg"].lower() in names]
     missing = [f for f in finds if f not in exact and f not in name_only]
     sample = finds[:40]
-    wanted = {f["pkg"].split("/")[-1].lower() for f in sample}
+    wanted = {f["pkg"].lower() for f in sample}
     excerpt = sorted(f"{n}@{v}" for n, v in comps if n in wanted)
     (out / f"task1-{img}-prompt.txt").write_text(
         "Compare the vulnerability findings with the SBOM components below. For each finding say whether the affected "
